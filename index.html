@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Film Moment</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  overflow: hidden;
+  font-family: Inter;
+  color: white;
+}
+
+/* cinematic glow */
+.overlay {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, rgba(255,255,255,0.08), transparent 60%);
+  animation: breathe 10s infinite ease-in-out;
+}
+
+@keyframes breathe {
+  0%,100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.1); opacity: 0.85; }
+}
+
+.vignette {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  box-shadow: inset 0 0 220px rgba(0,0,0,0.95);
+  pointer-events: none;
+}
+
+.container {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+/* IMAGE CARD 1 */
+.card {
+  width: 320px;
+  height: 400px;
+  border-radius: 22px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 30px 90px rgba(0,0,0,0.85);
+  opacity: 0;
+  transform: scale(1.05);
+  transition: 2s ease;
+}
+
+.card.show {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: zoom 14s infinite alternate;
+  filter: brightness(0.9);
+}
+
+@keyframes zoom {
+  from { transform: scale(1.05); }
+  to { transform: scale(1.15); }
+}
+
+/* IMAGE CARD 2 */
+#finalCard {
+  width: 320px;
+  height: 400px;
+  border-radius: 22px;
+  overflow: hidden;
+  position: absolute;
+  opacity: 0;
+  transform: scale(1.08);
+  transition: 3s ease;
+  box-shadow: 0 30px 90px rgba(0,0,0,0.85);
+}
+
+#finalCard img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* overlay text */
+.overlay-text {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(to top, rgba(0,0,0,0.75), transparent);
+}
+
+.overlay-text h2 {
+  font-family: "Playfair Display";
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.overlay-text p {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+/* text */
+#text {
+  margin-top: 25px;
+  max-width: 650px;
+  min-height: 80px;
+  opacity: 0.9;
+  line-height: 1.6;
+  transition: opacity 0.4s ease;
+  position: relative;
+  z-index: 10;
+}
+
+/*     */
+#text.end-mode {
+  color: #ffd6a5;
+  text-shadow: 0 0 12px rgba(255, 200, 120, 0.4);
+}
+
+/* buttons */
+.btn {
+  margin-top: 25px;
+  padding: 12px 26px;
+  border-radius: 30px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.05);
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+  backdrop-filter: blur(10px);
+}
+
+.btn:hover {
+  transform: scale(1.05);
+}
+
+.options {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  opacity: 0;
+  transition: 1.5s ease;
+}
+
+.options.show {
+  opacity: 1;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay"></div>
+<div class="vignette"></div>
+
+<audio id="music" loop>
+  <source src="music.mp3" type="audio/mp3">
+</audio>
+
+<div class="container">
+
+  <!-- FIRST SCENE -->
+  <div class="card" id="card">
+    <img src="her.jpg" />
+    <div class="overlay-text">
+      <h2>That smile on your face…</h2>
+      <p>I hope it stays like this forever.</p>
+    </div>
+  </div>
+
+  <!-- SECOND SCENE -->
+  <div id="finalCard">
+    <img src="her2.jpg" />
+  </div>
+
+  <div id="text"></div>
+
+  <button class="btn" id="start">Play</button>
+
+  <div class="options" id="options">
+    <button class="btn" onclick="choose('ok')"> I’m okay</button>
+    <button class="btn" onclick="choose('peace')"> I need peace</button>
+    <button class="btn" onclick="theEnd()"> The End</button>
+  </div>
+
+</div>
+
+<script>
+
+const music = document.getElementById("music");
+const card = document.getElementById("card");
+const finalCard = document.getElementById("finalCard");
+const text = document.getElementById("text");
+const start = document.getElementById("start");
+const options = document.getElementById("options");
+
+let typing;
+
+/*    */
+function type(txt, speed = 110){
+
+  clearInterval(typing);
+
+  text.innerHTML = "";
+  text.style.opacity = 1;
+
+  let i = 0;
+
+  typing = setInterval(()=>{
+    text.innerHTML += txt[i];
+    i++;
+    if(i >= txt.length) clearInterval(typing);
+  }, speed);
+}
+
+/* TEXTS */
+const texts = {
+
+  ok: `I’m really glad you’re okay…
+That actually means more than you think.
+I just wanted this moment to feel calm for you.`,
+
+  peace: `I hope this moment feels like a small breath of calm… and takes any pressure off your mind, even for a little while.
+
+And if peace feels far right now… I just want you to know I’ll always be someone who tries to bring it closer to you, not take it away.`
+};
+
+/* START */
+start.onclick = () => {
+
+  music.volume = 0.35;
+  music.play().catch(()=>{});
+
+  start.style.display = "none";
+
+  card.classList.add("show");
+
+  type("No pressure… no arguments… just a quiet moment for you.");
+
+  options.classList.add("show");
+};
+
+/* OPTIONS */
+function choose(typeKey){
+
+  type(texts[typeKey]);
+}
+
+/* THE END */
+function theEnd(){
+
+  card.classList.remove("show");
+  options.style.opacity = 0;
+
+  text.innerHTML = "";
+  text.style.opacity = 1;
+
+  music.volume = 0.2;
+
+  setTimeout(()=>{
+
+    finalCard.style.opacity = 1;
+
+    text.classList.add("end-mode"); //   
+
+    const finalMessage =
+`I didn’t build this to say something perfect… I just wanted you to feel something calm for a moment.
+
+If I ever made things feel heavier instead of easier, I’m sorry for that.
+
+But I want you to know one thing for sure — I never wanted anything but your peace, even when I didn’t express it right.`;
+
+    type(finalMessage, 110);
+
+  }, 900);
+}
+
+</script>
+
+</body>
+</html>
